@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المنظم اليومي الشامل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .date {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="time"], textarea, select {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: #ff4757;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .btn-delete:hover {
+            background: #ff3838;
+        }
+
+        .item-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .item.completed {
+            background: #e8f5e9;
+            opacity: 0.7;
+        }
+
+        .item-text {
+            flex: 1;
+            color: #333;
+        }
+
+        .item.completed .item-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .note-card {
+            background: #fff9c4;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .note-title {
+            font-weight: bold;
+            color: #f57f17;
+            margin-bottom: 5px;
+        }
+
+        .note-content {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .story-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .story-date {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .story-text {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .meal-card {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meal-type {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .meal-time {
+            font-size: 1.5em;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .goal-card {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .goal-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: #00b894;
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .habit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .habit-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .habit-card:hover {
+            transform: scale(1.05);
+        }
+
+        .habit-card.done {
+            background: #00b894;
+            color: white;
+            border-color: #00b894;
+        }
+
+        .habit-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .habit-name {
+            font-weight: bold;
+        }
+
+        .priority-high {
+            border-right: 5px solid #ff4757;
+        }
+
+        .priority-medium {
+            border-right: 5px solid #ffa502;
+        }
+
+        .priority-low {
+            border-right: 5px solid #2ed573;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 المنظم اليومي الشامل</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('tasks')">📋 المهمات</button>
+            <button class="tab-btn" onclick="showTab('notes')">📝 الملاحظات</button>
+            <button class="tab-btn" onclick="showTab('story')">📖 قصة يومك</button>
+            <button class="tab-btn" onclick="showTab('meals')">🍽️ أوقات الطعام</button>
+            <button class="tab-btn" onclick="showTab('goals')">🎯 الأهداف</button>
+            <button class="tab-btn" onclick="showTab('habits')">✅ العادات اليومية</button>
+            <button class="tab-btn" onclick="showTab('mood')">😊 المزاج</button>
+        </div>
+
+        <!-- المهمات -->
+        <div id="tasks" class="content-section active">
+            <h2 class="section-title">📋 مهماتي اليومية</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div class="stat-label">المجموع</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <div class="stat-label">مكتملة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingTasks">0</div>
+                    <div class="stat-label">متبقية</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="taskInput" placeholder="أضف مهمة جديدة..." />
+                <select id="taskPriority">
+                    <option value="low">عادية</option>
+                    <option value="medium">متوسطة</option>
+                    <option value="high">مهمة</option>
+                </select>
+                <button class="btn" onclick="addTask()">إضافة</button>
+            </div>
+
+            <ul class="item-list" id="taskList"></ul>
+        </div>
+
+        <!-- الملاحظات -->
+        <div id="notes" class="content-section">
+            <h2 class="section-title">📝 ملاحظاتي</h2>
+            
+            <div class="input-group">
+                <input type="text" id="noteTitle" placeholder="عنوان الملاحظة..." />
+            </div>
+            <div class="input-group">
+                <textarea id="noteContent" placeholder="اكتب ملاحظتك هنا..."></textarea>
+            </div>
+            <button class="btn" onclick="addNote()">حفظ الملاحظة</button>
+
+            <div id="notesList"></div>
+        </div>
+
+        <!-- قصة اليوم -->
+        <div id="story" class="content-section">
+            <h2 class="section-title">📖 قصة يومك</h2>
+            
+            <div class="input-group">
+                <textarea id="storyInput" placeholder="كيف كان يومك؟ اكتب قصتك اليومية هنا..."></textarea>
+            </div>
+            <button class="btn" onclick="saveStory()">حفظ القصة</button>
+
+            <div id="storiesList"></div>
+        </div>
+
+        <!-- أوقات الطعام -->
+        <div id="meals" class="content-section">
+            <h2 class="section-title">🍽️ أوقات الطعام</h2>
+            
+            <div class="input-group">
+                <select id="mealType">
+                    <option value="الفطور">الفطور 🌅</option>
+                    <option value="الغداء">الغداء ☀️</option>
+                    <option value="العشاء">العشاء 🌙</option>
+                    <option value="وجبة خفيفة">وجبة خفيفة 🍎</option>
+                </select>
+                <input type="time" id="mealTime" />
+                <button class="btn" onclick="addMeal()">إضافة</button>
+            </div>
+
+            <div id="mealsList"></div>
+        </div>
+
+        <!-- الأهداف -->
+        <div id="goals" class="content-section">
+            <h2 class="section-title">🎯 أهدافي</h2>
+            
+            <div class="input-group">
+                <input type="text" id="goalInput" placeholder="ما هو هدفك؟" />
+                <input type="number" id="goalProgress" placeholder="التقدم %" min="0" max="100" value="0" />
+                <button class="btn" onclick="addGoal()">إضافة هدف</button>
+            </div>
+
+            <div id="goalsList"></div>
+        </div>
+
+        <!-- العادات اليومية -->
+        <div id="habits" class="content-section">
+            <h2 class="section-title">✅ عاداتي اليومية</h2>
+            
+            <div class="input-group">
+                <input type="text" id="habitInput" placeholder="أضف عادة جديدة..." />
+                <input type="text" id="habitIcon" placeholder="رمز (مثل: 💪)" maxlength="2" />
+                <button class="btn" onclick="addHabit()">إضافة عادة</button>
+            </div>
+
+            <div class="habit-grid" id="habitsList"></div>
+        </div>
+
+        <!-- المزاج -->
+        <div id="mood" class="content-section">
+            <h2 class="section-title">😊 مزاجك اليوم</h2>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <div style="font-size: 1.3em; margin-bottom: 20px;">كيف تشعر اليوم؟</div>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <button class="btn" onclick="saveMood('😊', 'سعيد')" style="font-size: 3em; background: #00b894;">😊</button>
+                    <button class="btn" onclick="saveMood('😐', 'عادي')" style="font-size: 3em; background: #fdcb6e;">😐</button>
+                    <button class="btn" onclick="saveMood('😢', 'حزين')" style="font-size: 3em; background: #74b9ff;">😢</button>
+                    <button class="btn" onclick="saveMood('😤', 'متوتر')" style="font-size: 3em; background: #ff7675;">😤</button>
+                    <button class="btn" onclick="saveMood('😴', 'متعب')" style="font-size: 3em; background: #a29bfe;">😴</button>
+                </div>
+            </div>
+
+            <div id="moodHistory"></div>
+        </div>
+    </div>
+
+    <script>
+        let data = {
+            tasks: [],
+            notes: [],
+            stories: [],
+            meals: [],
+            goals: [],
+            habits: [],
+            moods: []
+        };
+
+        function updateDate() {
+            const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 
+                          'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            
+            const now = new Date();
+            const dayName = days[now.getDay()];
+            const day = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            
+            document.getElementById('currentDate').textContent = `${dayName}، ${day} ${month} ${year}`;
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // المهمات
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const priority = document.getElementById('taskPriority').value;
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            data.tasks.push({ text, completed: false, priority });
+            input.value = '';
+            renderTasks();
+        }
+
+        function toggleTask(index) {
+            data.tasks[index].completed = !data.tasks[index].completed;
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            data.tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const total = data.tasks.length;
+            const completed = data.tasks.filter(t => t.completed).length;
+            
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = total - completed;
+
+            const list = document.getElementById('taskList');
+            
+            if (data.tasks.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><div>لا توجد مهمات</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.tasks.map((task, i) => `
+                <li class="item ${task.completed ? 'completed' : ''} priority-${task.priority}">
+                    <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${i})" />
+                    <span class="item-text">${task.text}</span>
+                    <button class="btn btn-delete" onclick="deleteTask(${i})">حذف</button>
+                </li>
+            `).join('');
+        }
+
+        // الملاحظات
+        function addNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (title === '' || content === '') return;
+            
+            data.notes.push({ title, content, date: new Date().toLocaleDateString('ar') });
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            renderNotes();
+        }
+
+        function deleteNote(index) {
+            data.notes.splice(index, 1);
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            
+            if (data.notes.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><div>لا توجد ملاحظات</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.notes.map((note, i) => `
+                <div class="note-card">
+                    <div class="note-title">${note.title} - ${note.date}</div>
+                    <div class="note-content">${note.content}</div>
+                    <button class="btn btn-delete" onclick="deleteNote(${i})" style="margin-top: 10px;">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // قصة اليوم
+        function saveStory() {
+            const input = document.getElementById('storyInput');
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            data.stories.push({ text, date: new Date().toLocaleString('ar') });
+            input.value = '';
+            renderStories();
+        }
+
+        function deleteStory(index) {
+            data.stories.splice(index, 1);
+            renderStories();
+        }
+
+        function renderStories() {
+            const list = document.getElementById('storiesList');
+            
+            if (data.stories.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📖</div><div>لم تكتب قصتك بعد</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.stories.map((story, i) => `
+                <div class="story-card">
+                    <div class="story-date">${story.date}</div>
+                    <div class="story-text">${story.text}</div>
+                    <button class="btn btn-delete" onclick="deleteStory(${i})" style="margin-top: 10px;">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // أوقات الطعام
+        function addMeal() {
+            const type = document.getElementById('mealType').value;
+            const time = document.getElementById('mealTime').value;
+            
+            if (time === '') return;
+            
+            data.meals.push({ type, time });
+            document.getElementById('mealTime').value = '';
+            renderMeals();
+        }
+
+        function deleteMeal(index) {
+            data.meals.splice(index, 1);
+            renderMeals();
+        }
+
+        function renderMeals() {
+            const list = document.getElementById('mealsList');
+            
+            if (data.meals.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">🍽️</div><div>لم تحدد أوقات الطعام</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.meals.map((meal, i) => `
+                <div class="meal-card">
+                    <div class="meal-type">${meal.type}</div>
+                    <div class="meal-time">${meal.time}</div>
+                    <button class="btn btn-delete" onclick="deleteMeal(${i})">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // الأهداف
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            const progress = document.getElementById('goalProgress').value;
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            data.goals.push({ text, progress: parseInt(progress) || 0 });
+            input.value = '';
+            document.getElementById('goalProgress').value = '0';
+            renderGoals();
+        }
+
+        function deleteGoal(index) {
+            data.goals.splice(index, 1);
+            renderGoals();
+        }
+
+        function renderGoals() {
+            const list = document.getElementById('goalsList');
+            
+            if (data.goals.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎯</div><div>لا توجد أهداف</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.goals.map((goal, i) => `
+                <div class="goal-card">
+                    <div class="goal-title">${goal.text}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${goal.progress}%">${goal.progress}%</div>
+                    </div>
+                    <button class="btn btn-delete" onclick="deleteGoal(${i})" style="margin-top: 10px;">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // العادات
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const icon = document.getElementById('habitIcon').value || '✅';
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            data.habits.push({ text, icon, done: false });
+            input.value = '';
+            document.getElementById('habitIcon').value = '';
+            renderHabits();
+        }
+
+        function toggleHabit(index) {
+            data.habits[index].done = !data.habits[index].done;
+            renderHabits();
+        }
+
+        function deleteHabit(index) {
+            data.habits.splice(index, 1);
+            renderHabits();
+        }
+
+        function renderHabits() {
+            const list = document.getElementById('habitsList');
+            
+            if (data.habits.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div>لا توجد عادات</div></div>';
+                return;
+            }
+
+            list.innerHTML = data.habits.map((habit, i) => `
+                <div class="habit-card ${habit.done ? 'done' : ''}" onclick="toggleHabit(${i})">
+                    <div class="habit-icon">${habit.icon}</div>
+                    <div class="habit-name">${habit.text}</div>
+                    <button class="btn btn-delete" onclick="event.stopPropagation(); deleteHabit(${i})" style="margin-top: 10px; font-size: 12px; padding: 5px 10px;">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // المزاج
+        function saveMood(emoji, feeling) {
+            data.moods.push({ emoji, feeling, date: new Date().toLocaleString('ar') });
+            renderMoods();
+        }
+
+        function renderMoods() {
+            const list = document.getElementById('moodHistory');
+            
+            if (data.moods.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">😊</div><div>سجل مزاجك اليومي</div></div>';
+                return;
+            }
+
+            list.innerHTML = '<h3 style="margin: 30px 0 20px; color: #667eea;">سجل المزاج</h3>' + 
+                data.moods.slice().reverse().map(mood => `
+                <div class="item" style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);">
+                    <span style="font-size: 2em;">${mood.emoji}</span>
+                    <div class="item-text"><strong>${mood.feeling}</strong><br><small>${mood.date}</small></div>
+                </div>
+            `).join('');
+        }
+
+        // تهيئة التطبيق
+        updateDate();
+        renderTasks();
+        renderNotes();
+        renderStories();
+        renderMeals();
+        renderGoals();
+        renderHabits();
+        renderMoods();
+
+        // إضافة مهمة بالضغط على Enter
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+    </script>
+</body>
+</html>
